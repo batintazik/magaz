@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Получение заказа</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #f0f2f5, #e8ecf1); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .pickup-card { background: white; padding: 40px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); width: 100%; max-width: 450px; text-align: center; }
+        .pickup-card h1 { color: #1a1a2e; margin-bottom: 10px; }
+        .pickup-card p { color: #666; margin-bottom: 25px; }
+        .form-group { margin-bottom: 20px; text-align: left; }
+        .form-group label { display: block; font-weight: 600; margin-bottom: 6px; color: #444; }
+        .form-group input { width: 100%; padding: 14px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 1rem; transition: border-color 0.3s; }
+        .form-group input:focus { outline: none; border-color: #e94560; }
+        .btn-confirm { width: 100%; padding: 16px; background: #28a745; color: white; border: none; border-radius: 10px; font-size: 1.1rem; font-weight: 600; cursor: pointer; transition: background 0.3s; }
+        .btn-confirm:hover { background: #218838; }
+        .status-box { display: none; padding: 30px 20px; }
+        .status-box.success { border-left: 4px solid #28a745; background: #f0fff4; }
+        .status-box.error { border-left: 4px solid #dc3545; background: #fff5f5; }
+        .status-box h2 { margin-bottom: 10px; }
+        .status-box p { color: #555; }
+        .nav-back { margin-top: 20px; display: inline-block; color: #1a1a2e; text-decoration: underline; cursor: pointer; }
+    </style>
+</head>
+<body>
+<div class="pickup-card" id="pickupForm">
+    <h1>📦 Получение заказа</h1>
+    <p>Введите уникальный номер заказа и код из SMS для подтверждения выдачи на пункте.</p>
+    <div class="form-group"><label>Уникальный номер заказа</label><input type="text" id="uniqueId" placeholder="Например: TR-8X9A2B" style="text-transform:uppercase;"></div>
+    <div class="form-group"><label>Код получения (из SMS)</label><input type="text" id="pickupCode" placeholder="6 цифр" maxlength="6"></div>
+    <button class="btn-confirm" onclick="verifyOrder()">✅ Подтвердить получение</button>
+    <div class="nav-back" onclick="window.location.href='index.html'">← Вернуться на сайт</div>
+</div>
+
+<div class="pickup-card status-box" id="statusBox"></div>
+
+<script>
+    function verifyOrder() {
+        const uid = document.getElementById('uniqueId').value.trim().toUpperCase();
+        const code = document.getElementById('pickupCode').value.trim();
+        const orders = JSON.parse(localStorage.getItem('orders') || '[]');
+        const order = orders.find(o => o.uniqueId === uid);
+
+        if (!order) {
+            showStatus('Заказ не найден', 'Проверьте уникальный номер заказа и попробуйте снова.', 'error');
+            return;
+        }
+        if (order.status !== 'Отправлен') {
+            showStatus('Заказ не готов', 'Заказ ещё не отправлен на пункт выдачи. Текущий статус: ' + order.status, 'error');
+            return;
+        }
+        if (order.pickupCode !== code) {
+            showStatus('Неверный код', 'Код не совпадает с выданным. Введите 6 цифр из SMS.', 'error');
+            return;
+        }
+
+        // Успешное подтверждение
+        order.verified = true;
+        localStorage.setItem('orders', JSON.stringify(orders));
+        showStatus('Заказ получен!', `✅ Заказ ${uid} успешно подтверждён.\nСпасибо, что выбрали TREYTER!`, 'success');
+    }
+
+    function showStatus(title, desc, type) {
+        document.getElementById('pickupForm').style.display = 'none';
+        const box = document.getElementById('statusBox');
+        box.className = 'status-box ' + type;
+        box.style.display = 'block';
+        box.innerHTML = `
+            <div style="font-size: 50px; margin-bottom: 15px;">${type === 'success' ? '🎉' : '⚠️'}</div>
+            <h2 style="color: ${type === 'success' ? '#28a745' : '#dc3545'};">${title}</h2>
+            <p style="white-space: pre-line;">${desc}</p>
+            <div class="nav-back" onclick="window.location.href='index.html'">← На главную</div>
+        `;
+    }
+</script>
+</body>
+</html>

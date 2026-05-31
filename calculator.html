@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор — Рассчитайте выгоду</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #333;
+            background: #f0f2f5;
+            line-height: 1.6;
+        }
+        a { text-decoration: none; color: inherit; }
+
+        nav {
+            background: #1a1a2e;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        nav .logo { font-size: 24px; font-weight: 700; color: #e94560; }
+        nav ul { list-style: none; display: flex; gap: 25px; }
+        nav ul li a { color: #eee; font-weight: 500; transition: color 0.3s; }
+        nav ul li a:hover { color: #e94560; }
+
+        .calc-container {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        .calc-container h1 {
+            text-align: center;
+            font-size: 2rem;
+            color: #1a1a2e;
+            margin-bottom: 10px;
+        }
+        .calc-container > p {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .calc-card {
+            background: white;
+            border-radius: 20px;
+            padding: 35px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            margin-bottom: 25px;
+        }
+        .calc-card h2 {
+            color: #1a1a2e;
+            margin-bottom: 20px;
+            font-size: 1.4rem;
+        }
+
+        .input-group {
+            margin-bottom: 18px;
+        }
+        .input-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #444;
+        }
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: #e94560;
+        }
+
+        .btn-calc {
+            width: 100%;
+            padding: 14px;
+            background: #1a1a2e;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .btn-calc:hover { background: #e94560; }
+
+        .result-box {
+            background: linear-gradient(135deg, #1a1a2e, #0f3460);
+            color: white;
+            border-radius: 16px;
+            padding: 25px;
+            margin-top: 20px;
+            display: none;
+        }
+        .result-box h3 { margin-bottom: 10px; color: #e94560; }
+        .result-box .big-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+        .result-box p { opacity: 0.9; margin-top: 5px; }
+
+        /* Таблица экономии */
+        .savings-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        .savings-table th, .savings-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        .savings-table th {
+            background: #1a1a2e;
+            color: white;
+            font-weight: 600;
+        }
+        .savings-table th:first-child { border-radius: 10px 0 0 0; }
+        .savings-table th:last-child { border-radius: 0 10px 0 0; }
+        .savings-table tr:hover { background: #f8f9fa; }
+        .savings-table .highlight { color: #e94560; font-weight: 700; }
+
+        /* Слайдер */
+        .slider-container {
+            margin: 15px 0;
+        }
+        .slider-container input[type="range"] {
+            width: 100%;
+            height: 8px;
+            -webkit-appearance: none;
+            background: #e0e0e0;
+            border-radius: 4px;
+            outline: none;
+        }
+        .slider-container input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 24px;
+            height: 24px;
+            background: #e94560;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        .slider-value {
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1a1a2e;
+            margin-top: 5px;
+        }
+
+        /* Полезные советы */
+        .tips {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .tip {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #e94560;
+        }
+        .tip h4 { color: #1a1a2e; margin-bottom: 5px; }
+        .tip p { font-size: 0.9rem; color: #666; }
+
+        @media (max-width: 600px) {
+            .calc-card { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="logo">⚡ TREYTER</div>
+    <ul>
+        <li><a href="index.html">Главная</a></li>
+        <li><a href="calculator.html">Калькулятор</a></li>
+        <li><a href="order.html">Заказать</a></li>
+        <li><a href="admin.html">Админ</a></li>
+    </ul>
+</nav>
+
+<div class="calc-container">
+    <h1>📐 Калькулятор выгоды</h1>
+    <p>Рассчитайте, сколько вы сэкономите, используя наш трейтер</p>
+
+    <!-- Калькулятор 1: Расчёт стоимости -->
+    <div class="calc-card">
+        <h2>💰 Расчёт стоимости заказа</h2>
+
+        <div class="slider-container">
+            <label>Количество штук:</label>
+            <input type="range" id="calcQty" min="1" max="100" value="5" oninput="updateCalcQty()">
+            <div class="slider-value" id="calcQtyValue">5 шт</div>
+        </div>
+
+        <div class="input-group">
+            <label>Модель:</label>
+            <select id="calcModel" onchange="calculateTotal()">
+                <option value="2990">Базовый — 2 990 ₽/шт</option>
+                <option value="4990" selected>Про — 4 990 ₽/шт</option>
+                <option value="7990">Макс — 7 990 ₽/шт</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label>Скидка за объём:</label>
+            <select id="calcDiscount" onchange="calculateTotal()">
+                <option value="0">Без скидки</option>
+                <option value="5">5% (от 10 шт)</option>
+                <option value="10">10% (от 20 шт)</option>
+                <option value="15">15% (от 50 шт)</option>
+            </select>
+        </div>
+
+        <button class="btn-calc" onclick="calculateTotal()">Рассчитать</button>
+
+        <div class="result-box" id="calcResult">
+            <h3>Результат расчёта:</h3>
+            <div class="big-number" id="calcTotal">0 ₽</div>
+            <p id="calcDetails"></p>
+        </div>
+    </div>
+
+    <!-- Калькулятор 2: Сравнение -->
+    <div class="calc-card">
+        <h2>📊 Сравнение с аналогами</h2>
+        <p style="color:#666; margin-bottom:15px;">Узнайте, сколько вы сэкономите за год</p>
+
+        <div class="form-row" style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+            <div class="input-group">
+                <label>Цена аналога (₽/шт):</label>
+                <input type="number" id="competitorPrice" value="8000" oninput="compareSavings()">
+            </div>
+            <div class="input-group">
+                <label>Срок службы аналога (лет):</label>
+                <input type="number" id="competitorLife" value="2" oninput="compareSavings()">
+            </div>
+        </div>
+        <div class="input-group">
+            <label>Количество в год:</label>
+            <input type="number" id="annualQty" value="10" oninput="compareSavings()">
+        </div>
+
+        <button class="btn-calc" onclick="compareSavings()">Сравнить</button>
+
+        <div class="result-box" id="compareResult">
+            <h3>Экономия за год:</h3>
+            <div class="big-number" id="annualSavings">0 ₽</div>
+            <p id="compareDetails"></p>
+        </div>
+
+        <table class="savings-table" id="savingsTable" style="display:none;">
+            <thead>
+                <tr>
+                    <th>Период</th>
+                    <th>Аналоги</th>
+                    <th>Наш трейтер</th>
+                    <th>Экономия</th>
+                </tr>
+            </thead>
+            <tbody id="savingsBody"></tbody>
+        </table>
+    </div>
+
+    <!-- Советы -->
+    <div class="calc-card">
+        <h2>💡 Как сэкономить больше?</h2>
+        <div class="tips">
+            <div class="tip">
+                <h4>📦 Заказывайте оптом</h4>
+                <p>Скидка до 15% при заказе от 50 штук. Чем больше — тем выгоднее.</p>
+            </div>
+            <div class="tip">
+                <h4>🔄 Регулярная замена</h4>
+                <p>Наш трейтер служит в 2.5 раза дольше аналогов — меньше замен, больше экономии.</p>
+            </div>
+            <div class="tip">
+                <h4>🎁 Акции и скидки</h4>
+                <p>Подпишитесь на рассылку, чтобы первыми узнавать о специальных предложениях.</p>
+            </div>
+            <div class="tip">
+                <h4>🤝 Партнёрская программа</h4>
+                <p>Приведите друга и получите скидку 10% на следующий заказ.</p>
+            </div>
+        </div>
+    </div>
+
+    <div style="text-align:center; margin: 30px 0;">
+        <a href="order.html" class="btn-calc" style="display:inline-block; width:auto; padding:16px 40px; background:#e94560; border-radius:50px; font-size:1.1rem;">🛒 Заказать со скидкой</a>
+    </div>
+</div>
+
+<script>
+    function updateCalcQty() {
+        const qty = document.getElementById('calcQty').value;
+        document.getElementById('calcQtyValue').textContent = qty + ' шт';
+
+        // Авто-выбор скидки
+        const discountEl = document.getElementById('calcDiscount');
+        if (qty >= 50) discountEl.value = '15';
+        else if (qty >= 20) discountEl.value = '10';
+        else if (qty >= 10) discountEl.value = '5';
+        else discountEl.value = '0';
+
+        calculateTotal();
+    }
+
+    function calculateTotal() {
+        const qty = parseInt(document.getElementById('calcQty').value);
+        const pricePerUnit = parseInt(document.getElementById('calcModel').value);
+        const discountPercent = parseInt(document.getElementById('calcDiscount').value);
+
+        const subtotal = qty * pricePerUnit;
+        const discount = Math.round(subtotal * discountPercent / 100);
+        const total = subtotal - discount;
+
+        document.getElementById('calcTotal').textContent = total.toLocaleString('ru-RU') + ' ₽';
+        document.getElementById('calcDetails').textContent =
+            `${qty} шт × ${pricePerUnit.toLocaleString('ru-RU')} ₽ = ${subtotal.toLocaleString('ru-RU')} ₽` +
+            (discount > 0 ? ` − Скидка ${discountPercent}% (${discount.toLocaleString('ru-RU')} ₽)` : '');
+
+        document.getElementById('calcResult').style.display = 'block';
+    }
+
+    function compareSavings() {
+        const competitorPrice = parseFloat(document.getElementById('competitorPrice').value) || 0;
+        const competitorLife = parseFloat(document.getElementById('competitorLife').value) || 1;
+        const annualQty = parseInt(document.getElementById('annualQty').value) || 0;
+
+        // Наш трейтер: Про версия, 4990 ₽, служит 5 лет
+        const ourPrice = 4990;
+        const ourLife = 5;
+
+        // Сколько нужно купить аналогов за 5 лет
+        const replacementsNeeded = Math.ceil(ourLife / competitorLife);
+        const competitorTotal5yr = competitorPrice * annualQty * replacementsNeeded;
+        const ourTotal5yr = ourPrice * annualQty;
+
+        const savings5yr = competitorTotal5yr - ourTotal5yr;
+        const savings1yr = savings5yr / 5;
+
+        document.getElementById('annualSavings').textContent =
+            savings1yr > 0 ? savings1yr.toLocaleString('ru-RU') + ' ₽/год' : '0 ₽';
+        document.getElementById('compareDetails').textContent =
+            savings1yr > 0
+                ? `За 5 лет вы сэкономите ${savings5yr.toLocaleString('ru-RU')} ₽ (${replacementsNeeded} замены аналогов)`
+                : 'Введите корректные данные для расчёта';
+
+        document.getElementById('compareResult').style.display = 'block';
+
+        // Таблица
+        const tbody = document.getElementById('savingsBody');
+        tbody.innerHTML = '';
+        const periods = [1, 2, 3, 5, 10];
+        periods.forEach(year => {
+            const cTotal = competitorPrice * annualQty * Math.ceil(year / competitorLife);
+            const oTotal = ourPrice * annualQty * Math.ceil(year / ourLife);
+            const diff = cTotal - oTotal;
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${year} ${year === 1 ? 'год' : (year < 5 ? 'года' : 'лет')}</td>
+                <td>${cTotal.toLocaleString('ru-RU')} ₽</td>
+                <td>${oTotal.toLocaleString('ru-RU')} ₽</td>
+                <td class="highlight">${diff > 0 ? '+' : ''}${diff.toLocaleString('ru-RU')} ₽</td>
+            `;
+            tbody.appendChild(tr);
+        });
+        document.getElementById('savingsTable').style.display = 'table';
+    }
+
+    // Инициализация
+    calculateTotal();
+    compareSavings();
+</script>
+
+</body>
+</html>
